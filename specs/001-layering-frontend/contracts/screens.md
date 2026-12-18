@@ -1,6 +1,6 @@
 # Contract: Screens
 
-Routes are App Router pages. A page file parses params with Zod, prefetches through the feature server function, and renders feature UI. It does not call this app's route handlers. Each user-facing route sets its title through the Metadata API. The product name in that title is replaceable copy, defaulting to Layering.
+Routes are App Router pages. A page file parses params with Zod, prefetches through the feature server function, and renders feature UI. It does not call this app's route handlers. Each user-facing route sets its title through the Metadata API. The product name in that title is replaceable copy, defaulting to Layering. `/` shows the horizontal logo: a drawn sage and camel cloth mark beside the word Layering, inside the centered column at both widths. The word is real text in Fraunces and Soft Black. Signed-in screens do not repeat that lockup.
 
 Phone width is the layout source, about 390 pixels. At about 1280 pixels the same route stays centered: text near 65 characters, photo grids and the week plan up to about 960 pixels, and the Layer idea card one card wide. Upload and My Looks gain columns. Monday through Friday sit on one row. Love and Pass stay on screen. No route exists only for the wide window.
 
@@ -22,6 +22,8 @@ Signed-in routes redirect to `/` when the session is missing. A signed-in person
 | `/plan` | Signed in | Week plan | `loading`, `error` |
 
 `/auth/verify` reads `token` and optional `next`. A live token sets the cookie and redirects to `next` when it is `/plan` or `/profile`, otherwise to the person's onboarding step. An expired token stays on the page with the resend offer.
+
+While `PRODUCT_API_URL` is unset, the waiting screen offers Open the email link, and Upload offers Use sample photos. Both are absent when the URL is set. Open the email link continues a new person to Profile. Use sample photos fills five sample outfits so Generate looks can be reached without a camera roll.
 
 Another person's look, photo, or plan id renders the root `not-found` result.
 
@@ -89,7 +91,7 @@ Buttons that start a job disable while that job is in flight. Generate looks sta
 | `font-display` | Fraunces | Headings |
 | `font-body` | Switzer | Labels, buttons, numerals, body |
 
-Sage and camel are not used for small text or as the only edge of a control. Clothing photographs keep their real colors. Radius tokens are `card` for panels and `round` for Love and Pass. Conditional classes go through `cn`. A component with more than one visual treatment exposes named variants.
+Sage and camel are not used for small text or as the only edge of a control. In the logo they are fills of the cloth mark and the leaf, with the word in Soft Black. Clothing photographs keep their real colors. The logo is inline SVG in `components/ui/Logo.tsx`, a Server Component, not a client leaf and not an image file. Radius tokens are `card` for panels and `round` for Love and Pass. Conditional classes go through `cn`. A component with more than one visual treatment exposes named variants.
 
 The booking control opens `NEXT_PUBLIC_BOOKING_URL` in a new tab and then records `book_click`. The privacy line links to `NEXT_PUBLIC_PRIVACY_POLICY_URL` only when that value is set.
 
@@ -99,7 +101,7 @@ Parsed with Zod at startup.
 
 | Name | Visible to the browser | Purpose |
 | --- | --- | --- |
-| `PRODUCT_API_URL` | No | Product API base URL |
+| `PRODUCT_API_URL` | No | Product API base URL. Unset during screen work. Required in production. |
 | `APP_ORIGIN` | No | Origin written into the magic link |
 | `NEXT_PUBLIC_BOOKING_URL` | Yes | Existing booking page |
 | `NEXT_PUBLIC_PRIVACY_POLICY_URL` | Yes | Optional policy document |

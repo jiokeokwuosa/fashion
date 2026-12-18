@@ -52,6 +52,12 @@
 - **Rationale**: A frozen payload per screen would show the layout and would stop the person at the first tap. A dummy session lets the same screens be walked in order while the backend is still being built. One client means the later connection changes the transport and leaves the interface in place.
 - **Alternatives considered**: Waiting for the product API would hold the screens. A separate mock server or Mock Service Worker would add a process and a dependency that repeat the fixture transport. A second set of screen props for "demo data" would drift from the contract. Signing the person in without showing the waiting screen would skip a real step.
 
+## Format on commit, and run every gate on the pull request
+
+- **Decision**: `.husky/pre-commit` runs Prettier on staged files. `.github/workflows/pull-request.yml` runs `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` for a pull request against `develop`. The hook does not run lint or tests. Husky is installed by the `prepare` script.
+- **Rationale**: The constitution requires the formatter to pass on every change, and it requires the full set of checks before merge. A hook cleans the diff on one machine. The Action is the check the pull request cannot skip.
+- **Alternatives considered**: Running Playwright in the hook makes every commit wait on a browser. A hook with no Action can be skipped, so a pull request could merge without the gates. Asking each person to set `core.hooksPath` by hand leaves a machine without the formatter.
+
 ## Tests use the contract, not a new mock framework
 
 - **Decision**: Unit tests of the network transport inject a fetch implementation and answer with the fixtures in `contracts/product-api.md`. Screen tests and Playwright run the app with `PRODUCT_API_URL` unset, so the in-process fixture transport serves those journeys. The formatter is Prettier, beside the required Next.js ESLint configuration.

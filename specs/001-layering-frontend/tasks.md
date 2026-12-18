@@ -29,6 +29,8 @@ Paths are at the repository root, as in plan.md: `app/`, `features/<feature>/`, 
 - [ ] T001 Create the Next.js App Router project with TypeScript `strict`, React, Tailwind CSS, TanStack Query, and Zod in `package.json`, `tsconfig.json`, and `next.config.ts`, including the `app/`, `features/`, `components/ui/`, `lib/`, and `tests/` directories from `specs/001-layering-frontend/plan.md`
 - [ ] T002 [P] Add `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` scripts to `package.json`, with ESLint via `eslint-config-next` and Prettier as the only formatter
 - [ ] T003 [P] Add `.env.example` with `PRODUCT_API_URL`, `APP_ORIGIN`, `NEXT_PUBLIC_BOOKING_URL`, and `NEXT_PUBLIC_PRIVACY_POLICY_URL`
+- [ ] T064 Add a Prettier pre-commit hook in `.husky/pre-commit` and a `prepare` script in `package.json`. The hook formats staged files only. It does not run lint, typecheck, Vitest, or Playwright. Husky is the one added dependency, so `npm install` installs the hook without a manual git config change
+- [ ] T065 [P] Add `.github/workflows/pull-request.yml` to run `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` on every pull request against `develop`. A failing run is the required check that blocks merge
 
 ---
 
@@ -246,6 +248,7 @@ Paths are at the repository root, as in plan.md: `app/`, `features/<feature>/`, 
 ### Parallel Opportunities
 
 - T002 and T003 can run together after T001
+- T064 follows T002 because it uses the Prettier script. T065 can be written beside it because the workflow file is separate
 - T005, T006, T007, T010, T011, T012, and T013 can run together after T004
 - All tests inside one user story that are marked [P] can run together
 - T020, T021, and T022 can run together
@@ -304,5 +307,7 @@ After Foundational:
 - Open the email link and Use sample photos exist only while `PRODUCT_API_URL` is unset
 - Reminder email, the 72-hour email, and the deletion confirmation email stay with the product API. This app saves `reminderTime`, the first save, and the deletion request
 - Switzer stays an unmodified woff2. Do not subset or convert it
+- T064 and T065 keep their high IDs so T001–T063 stay aligned with the existing GitHub issues. Both still belong to Phase 1 and run after T002
+- A pre-commit hook formats staged files. The pull-request workflow runs format, lint, typecheck, unit and component tests, and Playwright
 - Commit after each task or logical group
 - Stop at any checkpoint and walk that story on its own

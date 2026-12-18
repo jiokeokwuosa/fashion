@@ -1,6 +1,6 @@
 # Data Model: Layering Web App
 
-The product API is the system of record. This app keeps one cookie and the query cache. Shapes below are what the app parses with Zod before use. Field names are the contract names.
+The product API is the system of record. This app keeps one cookie and the query cache. Shapes below are what the app parses with Zod before use. Field names are the contract names. Screen work keeps one in-memory dummy session in these shapes and updates it as the person moves through the screens. Connecting the product API does not add or rename a field.
 
 ## Person
 
@@ -34,6 +34,10 @@ Choosing a fabric clears `none`. Choosing `none` clears the fabrics and `otherTe
 ## Sounds choice
 
 Stored on the device only, under `layering_sounds`. Values are on, the default, or `off`. It is not a Person field and it is not sent to the product API.
+
+## Logo
+
+Drawn in the interface. It is not a Person field and it is not sent to the product API. The working mark is the horizontal lockup. The visible word is the replaceable product name, defaulting to Layering.
 
 ## Session
 

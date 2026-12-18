@@ -46,11 +46,17 @@
 - **Rationale**: Measured contrast is 11.89 for Soft Black on Cream, 10.03 on Beige, 6.27 for Soft Black on Sage, and 5.25 for Soft Black on Camel. Those pass WCAG 2.2 AA for text. Cream or Beige text on Sage or Camel is about 1.6 to 2.3 and fails. Sage or Camel on Cream is about 1.9 to 2.3 and fails the 3:1 bar for a control boundary.
 - **Alternatives considered**: Using the five colors interchangeably would match the board's swatches and fail the constitution's contrast rule. Adding a sixth color for borders would leave the approved palette.
 
+## Screens first, then the same client calls the API
+
+- **Decision**: Build and review the screens before the product API exists. `lib/product-api.ts` is the only caller. When `PRODUCT_API_URL` is unset, `lib/product-api-fixtures.ts` keeps one dummy session for the dev server. Each action updates that session, so a person can walk from Start layering through Wore it and Plan my week. The session starts empty. Send link accepts any valid email. The waiting screen shows a fixture-only control, Open the email link, which signs them in and opens Profile. Upload offers a fixture-only control, Use sample photos, which fills five sample outfits and their pieces. Looks right confirms that dummy wardrobe. An occasion returns three prewritten looks made from those pieces. Love, Pass, Wore it, and the week plan update the same session. Those two controls are absent when `PRODUCT_API_URL` is set. When the URL is set, the same functions `fetch` that origin and send `Authorization: Bearer`. Screens, Zod schemas, and query keys do not branch on the transport. `next dev` may omit the URL. A production start without it fails at startup. The dummy session does not reimplement wardrobe reading, look generation, email, or deletion. Sample pieces and looks are fixed records in the contract shapes.
+- **Rationale**: A frozen payload per screen would show the layout and would stop the person at the first tap. A dummy session lets the same screens be walked in order while the backend is still being built. One client means the later connection changes the transport and leaves the interface in place.
+- **Alternatives considered**: Waiting for the product API would hold the screens. A separate mock server or Mock Service Worker would add a process and a dependency that repeat the fixture transport. A second set of screen props for "demo data" would drift from the contract. Signing the person in without showing the waiting screen would skip a real step.
+
 ## Tests use the contract, not a new mock framework
 
-- **Decision**: Unit and integration tests inject a fetch implementation into the product API client and answer with the fixtures in `contracts/product-api.md`. Playwright intercepts the product API with `page.route` for end-to-end runs. The formatter is Prettier, beside the required Next.js ESLint configuration.
-- **Rationale**: The constitution asks for one formatter and forbids an extra dependency without a second concrete need. Playwright and an injected fetch cover the two test boundaries already required.
-- **Alternatives considered**: Mock Service Worker would add a dependency that repeats those two tools. Biome would replace or duplicate the required ESLint setup and needs a constitution amendment.
+- **Decision**: Unit tests of the network transport inject a fetch implementation and answer with the fixtures in `contracts/product-api.md`. Screen tests and Playwright run the app with `PRODUCT_API_URL` unset, so the in-process fixture transport serves those journeys. The formatter is Prettier, beside the required Next.js ESLint configuration.
+- **Rationale**: The constitution asks for one formatter and forbids an extra dependency without a second concrete need. The fixture transport already required for screen work is the data source for the screen tests.
+- **Alternatives considered**: Mock Service Worker would add a dependency that repeats the fixture transport. Intercepting a live product API with `page.route` would make the screen tests wait on that API. Biome would replace or duplicate the required ESLint setup and needs a constitution amendment.
 
 ## Motion stays on the control
 
@@ -63,6 +69,12 @@
 - **Decision**: `lib/sound.ts` synthesizes two tones with the Web Audio API. The ordinary tone is at most 300 milliseconds. Love and Wore it use a warmer tone of the same length. `Button` plays the ordinary tone for Send link, Continue, Generate looks, Looks right, an occasion, Pass, and saving a plan day. A new tap stops the tone already playing. Typing, scrolling, hovering, and reason chips play nothing. The Sounds control in the root layout writes `layering_sounds=off` in `localStorage`. The default is on. If the audio context cannot start, the click handler still completes the action. The first screen does not wait for a sound file.
 - **Rationale**: Synthesized tones add no dependency and no download, so the first paint stays free of audio. The mute choice is per device, which is what the spec requires, so the product API does not grow a sound field.
 - **Alternatives considered**: An MP3 or a sound library would be a download and a dependency for a tone the browser can generate. Saving mute on the person record would put a device preference in the wrong system.
+
+## The logo is drawn, not downloaded
+
+- **Decision**: `components/ui/Logo.tsx` is a Server Component. It draws the horizontal lockup as inline SVG: sage and camel folded cloth with a small leaf, beside the word Layering set in Fraunces and Soft Black. The mark is hidden from assistive tech. The word is the accessible name and the replaceable product name. The lockup appears on `/`, where the product introduces itself, and stays inside the centered column at phone and laptop width. Document titles use the word Layering. Signed-in screens do not add a second lockup or a desktop header.
+- **Rationale**: The spec requires the mark to be drawn and the word to read Layering. Real text keeps the name replaceable and meets the contrast rule. An SVG adds no request before first paint and no product API field.
+- **Alternatives considered**: Shipping the sample JPEG would be a photograph of the mark, which the spec rules out, and it would put the name in pixels. A logo field on the person record would store a brand decision in the wrong system. Repeating the lockup on every signed-in screen would add a header the screen contract does not have.
 
 ## Local day and resume
 

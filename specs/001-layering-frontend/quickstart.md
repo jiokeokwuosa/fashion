@@ -1,14 +1,14 @@
 # Quickstart: Layering Web App
 
-Validate the web app against [spec.md](./spec.md). The product API is the fixture described in [contracts/product-api.md](./contracts/product-api.md). This guide does not implement the app. After implementation, the commands below are the checks that must pass.
+Validate the web app against [spec.md](./spec.md). Screen work uses the named fixtures in [contracts/product-api.md](./contracts/product-api.md). The product API is connected later through the same client. This guide does not implement the app. After implementation, the commands below are the checks that must pass.
 
 ## Prerequisites
 
 - Node.js 22 or newer
 - npm
-- The fixture product API from the implementation phase, pointed at by `PRODUCT_API_URL`
 - `APP_ORIGIN` set to the app origin
 - `NEXT_PUBLIC_BOOKING_URL` set to a test booking page
+- `PRODUCT_API_URL` left unset for the screen phase, and set to the product API for the API phase
 
 Copy the environment example to `.env.local` and fill those values. Do not put secrets in `NEXT_PUBLIC_` variables.
 
@@ -23,6 +23,14 @@ npm run dev
 
 The app serves the Start layering screen at `http://localhost:3000`.
 
+## Screen phase
+
+Leave `PRODUCT_API_URL` unset. Enter a valid email, choose Open the email link, save a dress style, choose Use sample photos, confirm the dummy wardrobe, pick an occasion, Love one look, mark it worn, and plan a weekday. Each step shows the next screen from that same dummy session. Repeat the walk at about 390 pixels wide and about 1280 pixels wide. This phase does not need the product API.
+
+## API phase
+
+Set `PRODUCT_API_URL` to the product API and restart the app. The same journeys read and write that API. A production start without `PRODUCT_API_URL` fails at startup.
+
 ## Automated checks
 
 ```bash
@@ -33,7 +41,7 @@ npm run test
 npm run test:e2e
 ```
 
-`npm run test` runs Vitest. Component tests use React Testing Library and the injected fixture fetch. `npm run test:e2e` runs Playwright against the fixture API.
+`npm run test` runs Vitest. Component tests use React Testing Library and the fixture transport. `npm run test:e2e` runs Playwright against the app with `PRODUCT_API_URL` unset.
 
 ## Fixture journeys
 
@@ -43,7 +51,7 @@ Each journey maps to a spec story. Use the named fixture from the product API co
 2. **Love, Pass, and Wore it.** On `batch-dinner`, Love saves a look and Pass with "Too formal" discards one. My Looks shows the saved look. Wore it shows the badge. Undo removes it. A worn-write failure shows "Couldn't save. Try again." and no badge.
 3. **Week plan.** `person-ready` and `plan-monday`. Monday shows the main look and a different swap. Fewer than three saved looks keeps Plan my week disabled with "Save 3 looks to plan your week."
 4. **Privacy.** Confirming deletion returns `deletion-accepted`. A request for `foreign-look` shows not found.
-5. **Soft Closet.** Headings on `/`, `/suggestions`, and `/looks` compute to Fraunces. Body text computes to Switzer. Page background is Cream and text is Soft Black. The suggestions screen title is Layer idea, with Love and Pass.
+5. **Soft Closet.** Headings on `/`, `/suggestions`, and `/looks` compute to Fraunces. Body text computes to Switzer. Page background is Cream and text is Soft Black. The suggestions screen title is Layer idea, with Love and Pass. On `/`, the horizontal logo shows the word Layering as text beside a drawn sage and camel mark.
 6. **Both widths.** Repeat the path from Start layering through Wore it at about 390 pixels wide and about 1280 pixels wide. Neither width scrolls sideways. At 1280 pixels, upload and My Looks show more than one column, weekdays sit on one row, and the Layer idea card does not span the window.
 7. **Press and sound.** Activate Send link, an occasion, Love, Pass, and Wore it. Each shows a press within 100 milliseconds. Turn Sounds off and repeat Love. The look still saves. Repeat with reduced motion. Love still saves, with no press animation. Ten rapid Pass taps leave the screen responsive.
 

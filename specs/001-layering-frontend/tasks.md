@@ -26,11 +26,11 @@ Paths are at the repository root, as in plan.md: `app/`, `features/<feature>/`, 
 
 **Purpose**: Create the Next.js app shell the rest of the tasks build on
 
-- [ ] T001 Create the Next.js App Router project with TypeScript `strict`, React, Tailwind CSS, TanStack Query, and Zod in `package.json`, `tsconfig.json`, and `next.config.ts`, including the `app/`, `features/`, `components/ui/`, `lib/`, and `tests/` directories from `specs/001-layering-frontend/plan.md`
-- [ ] T002 [P] Add `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` scripts to `package.json`, with ESLint via `eslint-config-next` and Prettier as the only formatter
-- [ ] T003 [P] Add `.env.example` with `PRODUCT_API_URL`, `APP_ORIGIN`, `NEXT_PUBLIC_BOOKING_URL`, and `NEXT_PUBLIC_PRIVACY_POLICY_URL`
-- [ ] T064 Add a Prettier pre-commit hook in `.husky/pre-commit` and a `prepare` script in `package.json`. The hook formats staged files only. It does not run lint, typecheck, Vitest, or Playwright. Husky is the one added dependency, so `npm install` installs the hook without a manual git config change
-- [ ] T065 [P] Add `.github/workflows/pull-request.yml` to run `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` on every pull request against `develop`. A failing run is the required check that blocks merge
+- [x] T001 Create the Next.js App Router project with TypeScript `strict`, React, Tailwind CSS, TanStack Query, and Zod in `package.json`, `tsconfig.json`, and `next.config.ts`, including the `app/`, `features/`, `components/ui/`, `lib/`, and `tests/` directories from `specs/001-layering-frontend/plan.md`
+- [x] T002 [P] Add `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` scripts to `package.json`, with ESLint via `eslint-config-next` and Prettier as the only formatter
+- [x] T003 [P] Add `.env.example` with `PRODUCT_API_URL`, `APP_ORIGIN`, `NEXT_PUBLIC_BOOKING_URL`, and `NEXT_PUBLIC_PRIVACY_POLICY_URL`
+- [x] T064 Add a Prettier pre-commit hook in `.husky/pre-commit` and a `prepare` script in `package.json`. The hook formats staged files only. It does not run lint, typecheck, Vitest, or Playwright. Husky is the one added dependency, so `npm install` installs the hook without a manual git config change
+- [x] T065 [P] Add `.github/workflows/pull-request.yml` to run `format:check`, `lint`, `typecheck`, `test`, and `test:e2e` on every pull request against `develop`. A failing run is the required check that blocks merge
 
 ---
 

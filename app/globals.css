@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@theme {
+  --color-background: #f4efe6;
+  --color-surface: #e6dccb;
+  --color-foreground: #2e2e2b;
+  --color-sage: #a8b49a;
+  --color-camel: #c19a6b;
+  --radius-card: 1.25rem;
+  --radius-round: 999px;
+}
+
+@theme inline {
+  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-body: var(--font-switzer), Arial, sans-serif;
+}
+
+button,
+a,
+summary,
+[role="button"] {
+  cursor: pointer;
+}

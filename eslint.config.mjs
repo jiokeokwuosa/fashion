@@ -6,10 +6,13 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   globalIgnores([
+    "node_modules/**",
     ".next/**",
     "out/**",
     "build/**",
+    "dist/**",
     "coverage/**",
+    "**/*.min.js",
     "playwright-report/**",
     "test-results/**",
     "blob-report/**",

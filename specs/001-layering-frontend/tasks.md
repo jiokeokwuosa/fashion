@@ -40,17 +40,17 @@ Paths are at the repository root, as in plan.md: `app/`, `features/<feature>/`, 
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Parse environment variables with Zod in `lib/env.ts`, import `server-only`, allow `PRODUCT_API_URL` to be unset during `next dev`, and fail production startup when it is missing
-- [ ] T005 [P] Add the `cn` helper in `lib/cn.ts`
-- [ ] T006 [P] Add the browser `QueryClient` singleton and the per-request server client in `lib/query-client.ts`, with a default `staleTime` of 60 seconds
-- [ ] T007 [P] Add httpOnly, Secure, SameSite=Lax helpers for the `layering_session` cookie in `lib/session.ts`
-- [ ] T008 Add the empty in-memory dummy session in `lib/product-api-fixtures.ts` using the field names in `specs/001-layering-frontend/data-model.md` and `specs/001-layering-frontend/contracts/product-api.md`
-- [ ] T009 Add the product API client seam in `lib/product-api.ts` that reads `lib/product-api-fixtures.ts` while `PRODUCT_API_URL` is unset
-- [ ] T010 [P] Define Cream `#F4EFE6`, Beige `#E6DCCB`, Sage `#A8B49A`, Camel `#C19A6B`, Soft Black `#2E2E2B`, and the `card` and `round` radius tokens in `app/globals.css`
-- [ ] T011 [P] Load Fraunces with `next/font/google` and the unmodified Switzer woff2 with `next/font/local` from `fonts/Switzer.woff2` in `app/layout.tsx`, without subsetting or converting Switzer
-- [ ] T012 [P] Add `components/ui/Button.tsx`, `components/ui/TextField.tsx`, `components/ui/Spinner.tsx`, `components/ui/ProgressBar.tsx`, and `components/ui/Toast.tsx` using the tokens from `app/globals.css`
-- [ ] T013 [P] Draw the horizontal logo, sage and camel cloth mark beside the word Layering, in `components/ui/Logo.tsx`
-- [ ] T014 Mount `components/ui/SoundsControl.tsx` from `app/layout.tsx` on every screen, keep the standard pointer, and add `app/not-found.tsx`
+- [x] T004 Parse environment variables with Zod in `lib/env.ts`, import `server-only`, allow `PRODUCT_API_URL` to be unset during `next dev`, and fail production startup when it is missing
+- [x] T005 [P] Add the `cn` helper in `lib/cn.ts`
+- [x] T006 [P] Add the browser `QueryClient` singleton and the per-request server client in `lib/query-client.ts`, with a default `staleTime` of 60 seconds
+- [x] T007 [P] Add httpOnly, Secure, SameSite=Lax helpers for the `layering_session` cookie in `lib/session.ts`
+- [x] T008 Add the empty in-memory dummy session in `lib/product-api-fixtures.ts` using the field names in `specs/001-layering-frontend/data-model.md` and `specs/001-layering-frontend/contracts/product-api.md`
+- [x] T009 Add the product API client seam in `lib/product-api.ts` that reads `lib/product-api-fixtures.ts` while `PRODUCT_API_URL` is unset
+- [x] T010 [P] Define Cream `#F4EFE6`, Beige `#E6DCCB`, Sage `#A8B49A`, Camel `#C19A6B`, Soft Black `#2E2E2B`, and the `card` and `round` radius tokens in `app/globals.css`
+- [x] T011 [P] Load Fraunces with `next/font/google` and the unmodified Switzer woff2 with `next/font/local` from `fonts/Switzer.woff2` in `app/layout.tsx`, without subsetting or converting Switzer
+- [x] T012 [P] Add `components/ui/Button.tsx`, `components/ui/TextField.tsx`, `components/ui/Spinner.tsx`, `components/ui/ProgressBar.tsx`, and `components/ui/Toast.tsx` using the tokens from `app/globals.css`
+- [x] T013 [P] Draw the horizontal logo, sage and camel cloth mark beside the word Layering, in `components/ui/Logo.tsx`
+- [x] T014 Mount `components/ui/SoundsControl.tsx` from `app/layout.tsx` on every screen, keep the standard pointer, and add `app/not-found.tsx`
 
 **Checkpoint**: Foundation ready. User story implementation can now begin.
 

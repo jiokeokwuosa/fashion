@@ -22,7 +22,7 @@ Planning stays on `develop`. The feature directory name is `001-layering-fronten
 
 **Storage**: None in this app for wardrobe data. During screen work, one in-memory dummy session stands in for the product API and updates as the person moves through the screens. The product API stores photos, items, looks, and plans once `PRODUCT_API_URL` is set. This app stores the `layering_session` cookie and the on-device Sounds choice.
 
-**Testing**: Vitest, React Testing Library, Playwright. Prettier is the formatter. ESLint uses the Next.js configuration.
+**Testing**: Vitest, React Testing Library, Playwright. Prettier is the formatter. ESLint uses the Next.js configuration. A pre-commit hook formats staged files. A GitHub Action runs format, lint, typecheck, unit and component tests, and Playwright on every pull request against `develop`.
 
 **Target Platform**: Mobile-first browsers. The same screens must be complete at about 390 pixels and about 1280 pixels, with no sideways scrolling and no second desktop navigation.
 
@@ -41,7 +41,7 @@ Planning stays on `develop`. The feature directory name is `001-layering-fronten
 | Gate | Result | Evidence |
 | --- | --- | --- |
 | I. Readable, consistent code | Pass | Feature modules use wardrobe, look, and plan names. One public module per feature. |
-| II. Justified complexity | Pass | No second client store, no analytics SDK, no sound library, and no mock server. One product API client has a fixture transport and a network transport. The upload route is the one extra HTTP entry, justified by per-slot progress. Tones are synthesized in the browser. |
+| II. Justified complexity | Pass | No second client store, no analytics SDK, no sound library, and no mock server. One product API client has a fixture transport and a network transport. The upload route is the one extra HTTP entry, justified by per-slot progress. Tones are synthesized in the browser. Husky is the one hook dependency, so the formatter installs with `npm install`. |
 | III. Test-first | Pass | [quickstart.md](./quickstart.md) defines the journeys that must fail before the behavior exists. Implementation tasks have to land tests with the behavior. |
 | IV. Tests match risk | Pass | Component tests cover the interactive screens, the press, reduced motion, and a muted action. Playwright covers the spec's user-facing flows at about 390 and 1280 pixels, including auth, upload, looks, wore it, and the plan. Contract fixtures cover the product API boundary. |
 | V. Stable, simple structure | Pass | Callers use each feature's public module. Domain types stay free of React and Next types. |

@@ -43,6 +43,8 @@ npm run test:e2e
 
 `npm run test` runs Vitest. Component tests use React Testing Library and the fixture transport. `npm run test:e2e` runs Playwright against the app with `PRODUCT_API_URL` unset.
 
+A commit formats staged files through the Prettier pre-commit hook. A pull request against `develop` runs these same five commands in GitHub Actions. A failing run blocks merge.
+
 ## Fixture journeys
 
 Each journey maps to a spec story. Use the named fixture from the product API contract.

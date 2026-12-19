@@ -66,29 +66,29 @@ Paths are at the repository root, as in plan.md: `app/`, `features/<feature>/`, 
 
 > Write these tests first. They must fail before the implementation tasks in this phase.
 
-- [ ] T015 [P] [US1] Write failing sign-up, waiting-screen, and verify tests in `tests/component/access.test.tsx` for Start layering, the privacy line, invalid email, send failure, resend, and the fixture-only Open the email link
-- [ ] T016 [P] [US1] Write failing profile tests in `tests/component/profile.test.tsx` for disabled Continue, Menswear, Womenswear, Both, fabrics to avoid, and "Couldn't save. Try again."
-- [ ] T017 [P] [US1] Write failing upload and inventory tests in `tests/component/wardrobe.test.tsx` for the photo counter, a file over 10 MB, per-slot retry, Use sample photos, the tie nudge, tag edits, and "Something went wrong. Try again."
-- [ ] T018 [P] [US1] Write failing occasion and card tests in `tests/component/suggestions.test.tsx` for the six occasions, three Dinner or date cards, wool exclusion, and generation after a failed occasion save
-- [ ] T019 [P] [US1] Write the failing dummy-session walk in `tests/e2e/three-looks.spec.ts` from Start layering to three Dinner or date cards with `PRODUCT_API_URL` unset
+- [x] T015 [P] [US1] Write failing sign-up, waiting-screen, and verify tests in `tests/component/access.test.tsx` for Start layering, the privacy line, invalid email, send failure, resend, and the fixture-only Open the email link
+- [x] T016 [P] [US1] Write failing profile tests in `tests/component/profile.test.tsx` for disabled Continue, Menswear, Womenswear, Both, fabrics to avoid, and "Couldn't save. Try again."
+- [x] T017 [P] [US1] Write failing upload and inventory tests in `tests/component/wardrobe.test.tsx` for the photo counter, a file over 10 MB, per-slot retry, Use sample photos, the tie nudge, tag edits, and "Something went wrong. Try again."
+- [x] T018 [P] [US1] Write failing occasion and card tests in `tests/component/suggestions.test.tsx` for the six occasions, three Dinner or date cards, wool exclusion, and generation after a failed occasion save
+- [x] T019 [P] [US1] Write the failing dummy-session walk in `tests/e2e/three-looks.spec.ts` from Start layering to three Dinner or date cards with `PRODUCT_API_URL` unset
 
 ### Implementation for User Story 1
 
-- [ ] T020 [P] [US1] Add the access Zod schemas and public module in `features/access/schema.ts` and `features/access/index.ts` for email, campaign `source`, `medium`, and `campaign`, and the magic-link token
-- [ ] T021 [P] [US1] Add the profile Zod schemas and public module in `features/profile/schema.ts` and `features/profile/index.ts` for dress style and fabrics to avoid
-- [ ] T022 [P] [US1] Add the wardrobe Zod schemas and public module in `features/wardrobe/schema.ts` and `features/wardrobe/index.ts` for photos, analysis, and wardrobe items
-- [ ] T023 [US1] Implement magic-link send, exchange, and campaign capture in `features/access/server.ts`, calling `lib/product-api.ts`
-- [ ] T024 [US1] Implement profile save and the IANA timezone write in `features/profile/server.ts`
-- [ ] T025 [US1] Implement upload, sample photos, reading, tag edits, and Looks right in `features/wardrobe/server.ts`
-- [ ] T026 [US1] Add suggestion query options with `staleTime` 0 while a batch is running in `features/looks/queries.ts`, and the generate call in `features/looks/server.ts`
-- [ ] T027 [US1] Advance the dummy session in `lib/product-api-fixtures.ts` for Open the email link, five sample outfits, Looks right, and three prewritten looks for the tapped occasion
-- [ ] T028 [US1] Build Start layering and the waiting screen in `app/page.tsx` and `features/access/SignUpForm.tsx`, including the logo and the fixture-only Open the email link
-- [ ] T029 [US1] Build token exchange and redirect in `app/auth/verify/page.tsx`
-- [ ] T030 [US1] Build Profile in `app/profile/page.tsx` and `features/profile/ProfileForm.tsx`
-- [ ] T031 [US1] Build Upload in `app/upload/page.tsx` and `features/wardrobe/PhotoPicker.tsx`, with per-slot progress posted only to `app/api/wardrobe/photos/route.ts`
-- [ ] T032 [US1] Build inventory review in `app/inventory/page.tsx`, `app/inventory/loading.tsx`, `app/inventory/error.tsx`, and `features/wardrobe/InventoryReview.tsx`
-- [ ] T033 [US1] Build Occasion in `app/occasion/page.tsx` and `features/looks/OccasionPicker.tsx` with none of the six options pre-selected
-- [ ] T034 [US1] Build the one-card Layer idea screen in `app/suggestions/page.tsx`, `app/suggestions/loading.tsx`, `app/suggestions/error.tsx`, and `features/looks/SuggestionDeck.tsx`
+- [x] T020 [P] [US1] Add the access Zod schemas and public module in `features/access/schema.ts` and `features/access/index.ts` for email, campaign `source`, `medium`, and `campaign`, and the magic-link token
+- [x] T021 [P] [US1] Add the profile Zod schemas and public module in `features/profile/schema.ts` and `features/profile/index.ts` for dress style and fabrics to avoid
+- [x] T022 [P] [US1] Add the wardrobe Zod schemas and public module in `features/wardrobe/schema.ts` and `features/wardrobe/index.ts` for photos, analysis, and wardrobe items
+- [x] T023 [US1] Implement magic-link send, exchange, and campaign capture in `features/access/server.ts`, calling `lib/product-api.ts`
+- [x] T024 [US1] Implement profile save and the IANA timezone write in `features/profile/server.ts`
+- [x] T025 [US1] Implement upload, sample photos, reading, tag edits, and Looks right in `features/wardrobe/server.ts`
+- [x] T026 [US1] Add suggestion query options with `staleTime` 0 while a batch is running in `features/looks/queries.ts`, and the generate call in `features/looks/server.ts`
+- [x] T027 [US1] Advance the dummy session in `lib/product-api-fixtures.ts` for Open the email link, five sample outfits, Looks right, and three prewritten looks for the tapped occasion
+- [x] T028 [US1] Build Start layering and the waiting screen in `app/page.tsx` and `features/access/SignUpForm.tsx`, including the logo and the fixture-only Open the email link
+- [x] T029 [US1] Build token exchange and redirect in `app/auth/verify/page.tsx`
+- [x] T030 [US1] Build Profile in `app/profile/page.tsx` and `features/profile/ProfileForm.tsx`
+- [x] T031 [US1] Build Upload in `app/upload/page.tsx` and `features/wardrobe/PhotoPicker.tsx`, with per-slot progress posted only to `app/api/wardrobe/photos/route.ts`
+- [x] T032 [US1] Build inventory review in `app/inventory/page.tsx`, `app/inventory/loading.tsx`, `app/inventory/error.tsx`, and `features/wardrobe/InventoryReview.tsx`
+- [x] T033 [US1] Build Occasion in `app/occasion/page.tsx` and `features/looks/OccasionPicker.tsx` with none of the six options pre-selected
+- [x] T034 [US1] Build the one-card Layer idea screen in `app/suggestions/page.tsx`, `app/suggestions/loading.tsx`, `app/suggestions/error.tsx`, and `features/looks/SuggestionDeck.tsx`
 
 **Checkpoint**: With `PRODUCT_API_URL` unset, a person can walk from Start layering to three looks. User Story 1 is independently testable.
 

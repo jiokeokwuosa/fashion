@@ -14,7 +14,7 @@ export function TextField({ id, label, className, ...props }: TextFieldProps) {
         {...props}
         id={id}
         className={cn(
-          "rounded-card border border-foreground bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+          "rounded-card border border-foreground bg-background px-3 py-2 text-foreground placeholder:text-foreground/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
           className,
         )}
       />

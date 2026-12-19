@@ -1,36 +1,29 @@
 import type { Metadata } from "next";
-import { Fraunces } from "next/font/google";
-import localFont from "next/font/local";
+import { Quicksand } from "next/font/google";
 import type { ReactNode } from "react";
-import { SoundsControl } from "@/components/ui/SoundsControl";
+import { BackButton } from "@/components/ui/BackButton";
 import { QueryProvider } from "./query-provider";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const quicksand = Quicksand({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-fraunces",
-});
-
-const switzer = localFont({
-  src: "../fonts/Switzer.woff2",
-  display: "swap",
-  weight: "100 900",
-  variable: "--font-switzer",
-  adjustFontFallback: "Arial",
+  weight: ["400", "500"],
+  variable: "--font-quicksand",
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {
-  title: "Layering",
+  title: "Laya",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${switzer.variable}`}>
+    <html lang="en" className={quicksand.variable}>
       <body className="min-h-dvh bg-background font-body text-foreground">
         <QueryProvider>
-          <div className="flex justify-end px-4 py-3">
-            <SoundsControl />
+          <div className="relative z-30 flex h-16 items-center justify-end px-4">
+            <BackButton />
           </div>
           {children}
         </QueryProvider>

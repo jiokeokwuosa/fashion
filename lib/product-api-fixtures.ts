@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import { deflateSync, inflateSync } from "node:zlib";
 import { FIXTURE_EMAIL_CODE } from "@/features/access/schema";
 import { visibleLooks as filterLooks } from "@/features/looks/filter";
 import { z } from "zod";
@@ -149,7 +151,7 @@ const tagChoices = {
   fabric: ["cotton", "wool", "silk", "linen"],
 };
 
-function emptySession(): DummySession {
+export function emptyDummySession(): DummySession {
   return {
     token: null,
     pendingEmail: null,
@@ -170,9 +172,55 @@ const sessionStore = globalThis as typeof globalThis & {
   __layeringDummySession?: DummySession;
 };
 
+const sessionAls = new AsyncLocalStorage<DummySession>();
+
 function liveSession() {
-  sessionStore.__layeringDummySession ??= emptySession();
+  const scoped = sessionAls.getStore();
+  if (scoped) {
+    return scoped;
+  }
+  sessionStore.__layeringDummySession ??= emptyDummySession();
   return sessionStore.__layeringDummySession;
+}
+
+export function runWithDummySession<T>(
+  sessionState: DummySession,
+  fn: () => T,
+): T {
+  return sessionAls.run(sessionState, fn);
+}
+
+export function packDummySession(state: DummySession) {
+  const json = JSON.stringify({
+    ...state,
+    wardrobeItems: state.wardrobeItems.map((item) => ({
+      id: item.id,
+      personId: item.personId,
+      sourcePhotoId: item.sourcePhotoId,
+      thumbnailUrl: item.thumbnailUrl,
+      type: item.type,
+      color: item.color,
+      texture: item.texture,
+      fabric: item.fabric,
+      origin: item.origin,
+      label: item.label,
+    })),
+  });
+  return deflateSync(json).toString("base64url");
+}
+
+export function unpackDummySession(raw: string): DummySession {
+  const parsed = JSON.parse(
+    inflateSync(Buffer.from(raw, "base64url")).toString("utf8"),
+  ) as DummySession;
+  return {
+    ...emptyDummySession(),
+    ...parsed,
+    wardrobeItems: (parsed.wardrobeItems ?? []).map((item) => ({
+      ...item,
+      tagChoices: item.tagChoices ?? tagChoices,
+    })),
+  };
 }
 
 const session = new Proxy({} as DummySession, {
@@ -190,7 +238,13 @@ export function readDummySession() {
 }
 
 export function resetDummySession() {
-  sessionStore.__layeringDummySession = emptySession();
+  const empty = emptyDummySession();
+  const scoped = sessionAls.getStore();
+  if (scoped) {
+    Object.assign(scoped, empty);
+    return;
+  }
+  sessionStore.__layeringDummySession = empty;
 }
 
 export function setFixtureFailure(flag: FailureFlag, failed: boolean) {

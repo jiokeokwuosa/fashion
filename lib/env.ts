@@ -20,15 +20,13 @@ function blankToUndefined(value: string | undefined) {
 }
 
 export function readEnv(source: NodeJS.ProcessEnv): Env {
-  const production = source.NODE_ENV === "production";
   const productApiUrl = blankToUndefined(source.PRODUCT_API_URL);
-  if (production && productApiUrl === undefined) {
-    throw new Error("PRODUCT_API_URL is required in production");
-  }
+  const vercelHost = blankToUndefined(source.VERCEL_URL);
 
   const appOrigin =
     blankToUndefined(source.APP_ORIGIN) ??
-    (production ? undefined : "http://localhost:3000");
+    (vercelHost ? `https://${vercelHost}` : undefined) ??
+    (productApiUrl ? undefined : "http://localhost:3000");
 
   return envSchema.parse({
     PRODUCT_API_URL: productApiUrl,

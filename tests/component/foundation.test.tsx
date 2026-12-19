@@ -6,9 +6,9 @@ import { Logo } from "@/components/ui/Logo";
 import { SoundsControl } from "@/components/ui/SoundsControl";
 
 describe("Logo", () => {
-  it("names the product Layering", () => {
+  it("names the product Laya", () => {
     render(<Logo />);
-    expect(screen.getByText("Layering")).toBeTruthy();
+    expect(screen.getByText("Laya")).toBeTruthy();
   });
 });
 

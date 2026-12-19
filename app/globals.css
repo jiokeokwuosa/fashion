@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #f4efe6;
+  --color-surface: #e6dccb;
+  --color-foreground: #2e2e2b;
+  --color-sage: #a8b49a;
+  --color-sage-lip: #5e6a54;
+  --color-surface-lip: #b09d82;
+  --color-camel: #c19a6b;
+  --color-camel-lip: #8d6b3e;
+  --color-mist: #e4ebdf;
+  --radius-card: 1.25rem;
+  --radius-round: 999px;
+}
+
+@theme inline {
+  --font-display: var(--font-quicksand), Arial, sans-serif;
+  --font-body: var(--font-quicksand), Arial, sans-serif;
+}
+
+.font-display {
+  font-weight: 500;
+}
+
+button,
+a,
+summary,
+[role="button"] {
+  cursor: pointer;
+}
+
+@keyframes splash-shirt {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-jacket {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-scarf {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-word {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes splash-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes card-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+.splash-shirt,
+.splash-jacket,
+.splash-scarf {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.splash-shirt {
+  animation: splash-shirt 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.splash-jacket {
+  animation: splash-jacket 460ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
+.splash-scarf {
+  animation: splash-scarf 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 520ms both;
+}
+
+.splash-word {
+  animation: splash-word 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 180ms both;
+}
+
+.splash-leave {
+  animation: splash-leave 480ms ease forwards;
+}
+
+.card-in {
+  animation: card-in 640ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes look-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.look-shimmer {
+  background: linear-gradient(90deg, #e6dccb 0%, #f4efe6 46%, #e6dccb 92%);
+  background-size: 200% 100%;
+  animation: look-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-shirt,
+  .splash-jacket,
+  .splash-scarf,
+  .splash-word,
+  .splash-leave,
+  .card-in,
+  .look-shimmer {
+    animation: none;
+  }
+}

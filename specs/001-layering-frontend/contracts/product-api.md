@@ -2,7 +2,9 @@
 
 The web app calls this API from server functions. The browser does not call it directly. Base URL is the server-only `PRODUCT_API_URL`. The session token goes in `Authorization: Bearer`.
 
-Press motion, the two tones, and the Sounds on or off choice stay on the device. This API has no field for them.
+Until that URL is set, the same server functions read and update one dummy session in the shapes below. The session remembers the email, profile, sample or uploaded photos, confirmed items, occasion, saved and discarded looks, worn marks, and the week plan. Three looks for an occasion are prewritten from the dummy pieces. Setting the URL switches the transport. The request and response shapes stay. Production requires the URL. Open the email link and Use sample photos exist only while the URL is unset.
+
+Press motion, the two tones, the Sounds on or off choice, and the logo stay in this app. This API has no field for them.
 
 JSON bodies are parsed with the Zod schemas in the feature modules. The schema is the source of the TypeScript type. Unknown fields are ignored. The wrong shape is an error on screen, not a partial render.
 

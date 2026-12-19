@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+dist
+coverage
+package-lock.json
+playwright-report
+test-results
+blob-report
+.specify
+.cursor
+specs
+fonts

@@ -1,6 +1,8 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { getEnv } from "./env";
 import {
+  emptyDummySession,
   fixtureAddPhoto,
   fixtureAddTie,
   fixtureConfirmInventory,
@@ -19,9 +21,12 @@ import {
   fixtureTagPhoto,
   fixtureUseSamplePhotos,
   generationBatchSchema,
+  packDummySession,
   photoSchema,
   readDummySession,
   repairPhotoIds,
+  runWithDummySession,
+  unpackDummySession,
   wardrobeItemSchema,
   type Campaign,
   type GenerationBatch,
@@ -30,6 +35,39 @@ import {
   personSchema,
   type WardrobeItem,
 } from "./product-api-fixtures";
+import { sessionCookieOptions } from "./session";
+
+const DUMMY_COOKIE = "layering_dummy";
+
+async function withDummySession<T>(
+  persist: boolean,
+  fn: () => T | Promise<T>,
+): Promise<T> {
+  let session = emptyDummySession();
+  let cookieStore: Awaited<ReturnType<typeof cookies>> | null = null;
+  try {
+    cookieStore = await cookies();
+    const raw = cookieStore.get(DUMMY_COOKIE)?.value;
+    if (raw) {
+      try {
+        session = unpackDummySession(raw);
+      } catch {
+        session = emptyDummySession();
+      }
+    }
+  } catch {
+    session = { ...readDummySession() };
+  }
+  const result = await runWithDummySession(session, fn);
+  if (persist && cookieStore) {
+    cookieStore.set(
+      DUMMY_COOKIE,
+      packDummySession(session),
+      sessionCookieOptions(),
+    );
+  }
+  return result;
+}
 
 function fixturesActive() {
   return !getEnv().PRODUCT_API_URL;
@@ -74,7 +112,7 @@ export async function getPerson(
   sessionToken: string | null,
 ): Promise<Person | null> {
   if (fixturesActive()) {
-    return fixturePerson(sessionToken);
+    return withDummySession(false, () => fixturePerson(sessionToken));
   }
   const response = await authorized("/me", sessionToken);
   if (!response) {
@@ -88,7 +126,9 @@ export async function sendMagicLink(input: {
   campaign: Campaign | null;
 }) {
   if (fixturesActive()) {
-    return fixtureSendMagicLink(input.email, input.campaign);
+    return withDummySession(true, () =>
+      fixtureSendMagicLink(input.email, input.campaign),
+    );
   }
   const env = getEnv();
   const response = await fetch(
@@ -115,7 +155,9 @@ export async function sendMagicLink(input: {
 
 export async function confirmEmailCode(input: { email: string; code: string }) {
   if (fixturesActive()) {
-    return fixtureConfirmCode(input.email, input.code);
+    return withDummySession(true, () =>
+      fixtureConfirmCode(input.email, input.code),
+    );
   }
   const env = getEnv();
   const response = await fetch(
@@ -146,7 +188,7 @@ export async function confirmEmailCode(input: { email: string; code: string }) {
 
 export async function exchangeMagicLink(token: string) {
   if (fixturesActive()) {
-    return fixtureExchange(token);
+    return withDummySession(true, () => fixtureExchange(token));
   }
   const env = getEnv();
   const response = await fetch(new URL("/auth/exchange", env.PRODUCT_API_URL), {
@@ -179,10 +221,12 @@ export async function saveProfile(
   },
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return { ok: false as const };
-    }
-    return fixtureSaveProfile(input);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return { ok: false as const };
+      }
+      return fixtureSaveProfile(input);
+    });
   }
   const response = await authorized("/me", sessionToken, {
     method: "PATCH",
@@ -202,19 +246,21 @@ export async function listPhotos(
   sessionToken: string | null,
 ): Promise<Photo[]> {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return [];
-    }
-    repairPhotoIds();
-    const items = readDummySession().wardrobeItems;
-    return readDummySession().photos.map((photo) => ({
-      ...photo,
-      tagStatus:
-        photo.tagStatus ??
-        (items.some((item) => item.sourcePhotoId === photo.id)
-          ? "ready"
-          : "pending"),
-    }));
+    return withDummySession(false, () => {
+      if (!fixturePerson(sessionToken)) {
+        return [];
+      }
+      repairPhotoIds();
+      const items = readDummySession().wardrobeItems;
+      return readDummySession().photos.map((photo) => ({
+        ...photo,
+        tagStatus:
+          photo.tagStatus ??
+          (items.some((item) => item.sourcePhotoId === photo.id)
+            ? "ready"
+            : "pending"),
+      }));
+    });
   }
   const response = await authorized("/photos", sessionToken);
   if (!response) {
@@ -225,10 +271,12 @@ export async function listPhotos(
 
 export async function applySamplePhotos(sessionToken: string | null) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return [];
-    }
-    return fixtureUseSamplePhotos();
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return [];
+      }
+      return fixtureUseSamplePhotos();
+    });
   }
   return [];
 }
@@ -238,10 +286,12 @@ export async function addPhoto(
   previewUrl: string,
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return { ok: false as const, error: "unauthorized" as const };
-    }
-    return fixtureAddPhoto(previewUrl);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return { ok: false as const, error: "unauthorized" as const };
+      }
+      return fixtureAddPhoto(previewUrl);
+    });
   }
   return { ok: false as const, error: "unauthorized" as const };
 }
@@ -251,10 +301,12 @@ export async function removePhoto(
   photoId: string,
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return false;
-    }
-    return fixtureRemovePhoto(photoId);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return false;
+      }
+      return fixtureRemovePhoto(photoId);
+    });
   }
   const response = await authorized(`/photos/${photoId}`, sessionToken, {
     method: "DELETE",
@@ -264,11 +316,13 @@ export async function removePhoto(
 
 export async function tagPhoto(sessionToken: string | null, photoId: string) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return null;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 650));
-    return fixtureTagPhoto(photoId);
+    return withDummySession(true, async () => {
+      if (!fixturePerson(sessionToken)) {
+        return null;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 650));
+      return fixtureTagPhoto(photoId);
+    });
   }
   const response = await authorized(`/photos/${photoId}/tags`, sessionToken, {
     method: "POST",
@@ -287,10 +341,12 @@ export async function savePhotoTags(
   >,
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return null;
-    }
-    return fixtureSavePhotoTags(photoId, items);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return null;
+      }
+      return fixtureSavePhotoTags(photoId, items);
+    });
   }
   const response = await authorized(`/photos/${photoId}/tags`, sessionToken, {
     method: "PUT",
@@ -309,30 +365,36 @@ export async function addOwnedTie(
   fabric: string,
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return [];
-    }
-    return fixtureAddTie(color, fabric);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return [];
+      }
+      return fixtureAddTie(color, fabric);
+    });
   }
   return [];
 }
 
 export async function startAnalysis(sessionToken: string | null) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return { ok: false as const };
-    }
-    return fixtureStartAnalysis();
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return { ok: false as const };
+      }
+      return fixtureStartAnalysis();
+    });
   }
   return { ok: false as const };
 }
 
 export async function readAnalysis(sessionToken: string | null, jobId: string) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return null;
-    }
-    return fixtureReadAnalysis(jobId);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return null;
+      }
+      return fixtureReadAnalysis(jobId);
+    });
   }
   const response = await authorized(`/analysis/${jobId}`, sessionToken);
   if (!response) {
@@ -345,18 +407,24 @@ export async function listWardrobe(
   sessionToken: string | null,
 ): Promise<WardrobeItem[]> {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return [];
-    }
-    keepOneItemPerPhoto();
-    return readDummySession().wardrobeItems;
+    return withDummySession(false, () => {
+      if (!fixturePerson(sessionToken)) {
+        return [];
+      }
+      keepOneItemPerPhoto();
+      return readDummySession().wardrobeItems;
+    });
   }
   return [];
 }
 
 export async function skipTieNudge(sessionToken: string | null) {
-  if (fixturesActive() && fixturePerson(sessionToken)) {
-    fixtureSkipTieNudge();
+  if (fixturesActive()) {
+    await withDummySession(true, () => {
+      if (fixturePerson(sessionToken)) {
+        fixtureSkipTieNudge();
+      }
+    });
   }
 }
 
@@ -365,10 +433,12 @@ export async function confirmInventory(
   input: Parameters<typeof fixtureConfirmInventory>[0],
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return [];
-    }
-    return fixtureConfirmInventory(input);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return [];
+      }
+      return fixtureConfirmInventory(input);
+    });
   }
   const response = await authorized("/inventory", sessionToken, {
     method: "PUT",
@@ -386,10 +456,12 @@ export async function saveOccasion(
   occasion: string,
 ) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return { ok: false as const };
-    }
-    return fixtureSaveOccasion(occasion);
+    return withDummySession(true, () => {
+      if (!fixturePerson(sessionToken)) {
+        return { ok: false as const };
+      }
+      return fixtureSaveOccasion(occasion);
+    });
   }
   const response = await authorized("/occasion", sessionToken, {
     method: "PUT",
@@ -404,32 +476,38 @@ export async function generateLooks(
   occasion: string,
 ): Promise<GenerationBatch | null> {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return null;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    return generationBatchSchema.parse(fixtureGenerateLooks(occasion));
+    return withDummySession(true, async () => {
+      if (!fixturePerson(sessionToken)) {
+        return null;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return generationBatchSchema.parse(fixtureGenerateLooks(occasion));
+    });
   }
   return null;
 }
 
 export async function currentBatch(sessionToken: string | null) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return null;
-    }
-    const batches = readDummySession().generationBatches;
-    return batches.at(-1) ?? null;
+    return withDummySession(false, () => {
+      if (!fixturePerson(sessionToken)) {
+        return null;
+      }
+      const batches = readDummySession().generationBatches;
+      return batches.at(-1) ?? null;
+    });
   }
   return null;
 }
 
 export async function readDummyTieNudge(sessionToken: string | null) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return false;
-    }
-    return readDummySession().tieNudgeSkipped;
+    return withDummySession(false, () => {
+      if (!fixturePerson(sessionToken)) {
+        return false;
+      }
+      return readDummySession().tieNudgeSkipped;
+    });
   }
   return false;
 }
@@ -444,10 +522,12 @@ export async function analysisTimedOut(sessionToken: string | null) {
 
 export async function currentJob(sessionToken: string | null) {
   if (fixturesActive()) {
-    if (!fixturePerson(sessionToken)) {
-      return null;
-    }
-    return readDummySession().analysisJobs.at(-1) ?? null;
+    return withDummySession(false, () => {
+      if (!fixturePerson(sessionToken)) {
+        return null;
+      }
+      return readDummySession().analysisJobs.at(-1) ?? null;
+    });
   }
   return null;
 }

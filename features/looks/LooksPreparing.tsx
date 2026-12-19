@@ -11,10 +11,10 @@ export function LooksPreparing() {
           <div className="look-shimmer h-6 w-24 rounded-round" />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <div className="look-shimmer aspect-[4/5] rounded-[1rem]" />
-          <div className="look-shimmer aspect-[4/5] rounded-[1rem]" />
-          <div className="look-shimmer aspect-[4/5] rounded-[1rem]" />
-          <div className="look-shimmer aspect-[4/5] rounded-[1rem]" />
+          <div className="look-shimmer aspect-4/5 rounded-2xl" />
+          <div className="look-shimmer aspect-4/5 rounded-2xl" />
+          <div className="look-shimmer aspect-4/5 rounded-2xl" />
+          <div className="look-shimmer aspect-4/5 rounded-2xl" />
         </div>
         <div className="look-shimmer mt-4 h-3 w-4/5 rounded-round" />
         <div className="look-shimmer mt-2 h-3 w-3/5 rounded-round" />

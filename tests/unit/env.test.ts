@@ -18,10 +18,28 @@ describe("readEnv", () => {
     expect(env.APP_ORIGIN).toBe("http://localhost:3000");
   });
 
-  it("requires the product API URL in production", () => {
-    expect(() =>
-      readEnv({ ...base, NODE_ENV: "production", PRODUCT_API_URL: undefined }),
-    ).toThrow(/PRODUCT_API_URL/);
+  it("allows a missing product API URL in production so fixtures can run", () => {
+    const env = readEnv({
+      ...base,
+      NODE_ENV: "production",
+      PRODUCT_API_URL: undefined,
+    });
+    expect(env.PRODUCT_API_URL).toBeUndefined();
+  });
+
+  it("defaults the fixture app origin in production", () => {
+    const env = readEnv({
+      NODE_ENV: "production",
+    });
+    expect(env.APP_ORIGIN).toBe("http://localhost:3000");
+  });
+
+  it("defaults the app origin from the Vercel host", () => {
+    const env = readEnv({
+      NODE_ENV: "production",
+      VERCEL_URL: "fashion-dun-kappa.vercel.app",
+    });
+    expect(env.APP_ORIGIN).toBe("https://fashion-dun-kappa.vercel.app");
   });
 
   it("accepts a product API URL in production", () => {

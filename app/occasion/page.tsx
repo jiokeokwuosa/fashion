@@ -7,7 +7,7 @@ export const metadata = { title: "Laya" };
 
 export default function OccasionPage() {
   return (
-    <main className="mx-auto grid w-full max-w-[65ch] gap-6 px-4 pb-16">
+    <main className="mx-auto grid w-full max-w-prose gap-6 px-4 pb-16">
       <Suspense fallback={<PageLoader />}>
         <OccasionBody />
       </Suspense>

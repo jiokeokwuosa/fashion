@@ -10,7 +10,7 @@ export default function VerifyPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <main className="mx-auto grid w-full max-w-[960px] px-4 pb-16">
+    <main className="mx-auto grid w-full max-w-240 px-4 pb-16">
       <Suspense fallback={<PageLoader label="Signing you in" />}>
         <Verify searchParams={searchParams} />
       </Suspense>

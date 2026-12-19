@@ -124,7 +124,7 @@ export function Notice({
         aria-describedby={messageId}
         tabIndex={-1}
         data-tone={tone}
-        className="card-in relative w-full max-w-[22rem] rounded-[1.75rem] border border-foreground bg-background px-6 pt-16 pb-6 text-center shadow-[0_18px_40px_rgba(46,46,43,0.16)] outline-none"
+        className="card-in relative w-full max-w-88 rounded-[1.75rem] border border-foreground bg-background px-6 pt-16 pb-6 text-center shadow-[0_18px_40px_rgba(46,46,43,0.16)] outline-none"
       >
         <div
           aria-hidden="true"

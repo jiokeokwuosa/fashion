@@ -96,8 +96,8 @@ export function WelcomeScreen({
           revealed ? "card-in" : "opacity-0"
         }`}
       >
-        <div className="mx-auto flex h-full min-h-0 w-full max-w-[480px] flex-1 flex-col md:h-auto md:max-w-[640px] md:justify-center md:py-6">
-          <section className="flex h-full min-h-0 w-full flex-col items-center px-6 pt-4 pb-6 md:h-auto md:min-h-[680px] md:rounded-card md:bg-background md:px-10 md:py-8">
+        <div className="mx-auto flex h-full min-h-0 w-full max-w-120 flex-1 flex-col md:h-auto md:max-w-160 md:justify-center md:py-6">
+          <section className="flex h-full min-h-0 w-full flex-col items-center px-6 pt-4 pb-6 md:h-auto md:min-h-170 md:rounded-card md:bg-background md:px-10 md:py-8">
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
               <Image
                 src="/landing/layers.gif"
@@ -113,7 +113,7 @@ export function WelcomeScreen({
                   <h1 className="font-display text-5xl text-foreground">
                     Laya
                   </h1>
-                  <p className="max-w-[22rem] font-body text-lg leading-snug text-foreground">
+                  <p className="max-w-88 font-body text-lg leading-snug text-foreground">
                     Streamline your outfit decisions, reducing fatigue while
                     maximizing your closet potential.
                   </p>
@@ -124,7 +124,7 @@ export function WelcomeScreen({
                     {step === "return" ? "Welcome back" : "Start layering"}
                   </h1>
                   {step === "return" ? (
-                    <p className="max-w-[18rem] font-body text-foreground">
+                    <p className="max-w-72 font-body text-foreground">
                       {"We'll send a code to the email you used."}
                     </p>
                   ) : null}

@@ -114,7 +114,7 @@ export function PhotoPicker({
       <p className="font-body text-foreground" aria-live="polite">
         {counter}
       </p>
-      <p className="max-w-[65ch] font-body text-foreground">
+      <p className="max-w-prose font-body text-foreground">
         Your most-worn or most-complimented outfits. Full outfit or single
         piece. Good light, plain background.
       </p>
@@ -192,7 +192,7 @@ export function PhotoPicker({
             return (
               <li
                 key={photo.id}
-                className="relative overflow-hidden rounded-card border border-foreground bg-surface p-3 sm:w-[11.25rem]"
+                className="relative overflow-hidden rounded-card border border-foreground bg-surface p-3 sm:w-45"
               >
                 <div className="relative">
                   <img
@@ -277,7 +277,7 @@ export function PhotoPicker({
                 progress={uploading}
               />
             ) : (
-              <li key={`empty-${index}`} className="sm:w-[11.25rem]">
+              <li key={`empty-${index}`} className="sm:w-45">
                 <button
                   type="button"
                   aria-label="Choose a photo"
@@ -449,7 +449,7 @@ function TagEditor({
         role="dialog"
         aria-modal="true"
         aria-labelledby="tag-editor-title"
-        className="relative grid w-full max-w-[22rem] gap-4 rounded-card border border-foreground bg-background p-5"
+        className="relative grid w-full max-w-88 gap-4 rounded-card border border-foreground bg-background p-5"
       >
         <h2
           id="tag-editor-title"
@@ -573,7 +573,7 @@ function UploadingSlot({
   const amount = Math.min(100, Math.max(0, progress)) / 100;
   const dash = circumference * (0.28 + amount * 0.72);
   return (
-    <li className="sm:w-[11.25rem]">
+    <li className="sm:w-45">
       <div
         role="progressbar"
         aria-label="Upload progress"

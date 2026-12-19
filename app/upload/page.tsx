@@ -23,7 +23,7 @@ export const metadata = { title: "Laya" };
 export default function UploadPage() {
   return (
     <main className="mx-auto w-full px-4 pb-16">
-      <div className="mx-auto grid w-full gap-6 sm:max-w-[35.25rem] lg:max-w-[47.25rem]">
+      <div className="mx-auto grid w-full gap-6 sm:max-w-141 lg:max-w-189">
         <Suspense fallback={<PageLoader />}>
           <UploadBody />
         </Suspense>

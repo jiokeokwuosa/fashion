@@ -129,7 +129,7 @@ export function SuggestionDeck({
             );
           })}
         </ul>
-        <p className="mt-4 max-w-[65ch] font-body text-foreground">
+        <p className="mt-4 max-w-prose font-body text-foreground">
           {look.stylingNote}
         </p>
       </article>
@@ -160,7 +160,7 @@ export function SuggestionDeck({
 
 function ClothThumb({ name, src }: { name: string; src?: string | null }) {
   return (
-    <div className="aspect-[4/5] overflow-hidden rounded-[1rem] border border-foreground bg-background">
+    <div className="aspect-4/5 overflow-hidden rounded-2xl border border-foreground bg-background">
       {src ? (
         <img src={src} alt={name} className="size-full object-contain" />
       ) : (

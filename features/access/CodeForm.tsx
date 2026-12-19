@@ -135,7 +135,7 @@ export function CodeForm({
         <h1 className="font-display text-4xl text-foreground">
           Enter your code
         </h1>
-        <p className="max-w-[22rem] font-body text-foreground">
+        <p className="max-w-88 font-body text-foreground">
           We sent a 6-digit code to {email}. It expires in 15 minutes.
         </p>
         <div className="flex gap-2" role="group" aria-label="Code">

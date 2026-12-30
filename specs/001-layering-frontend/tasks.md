@@ -202,9 +202,9 @@ Paths are at the repository root, as in plan.md: `app/`, `features/<feature>/`, 
 
 **Purpose**: Point the same client at the product API after the screens can be walked with dummy data
 
-- [ ] T059 [P] Write failing injected-fetch tests in `tests/unit/product-api.test.ts` for the named fixtures in `specs/001-layering-frontend/contracts/product-api.md`
-- [ ] T060 Send `Authorization: Bearer` from `lib/product-api.ts` when `PRODUCT_API_URL` is set, and omit Open the email link and Use sample photos in that mode
-- [ ] T061 Map the error codes in `specs/001-layering-frontend/contracts/product-api.md` to the copy in `specs/001-layering-frontend/contracts/screens.md` inside `lib/product-api.ts`
+- [x] T059 [P] Write failing injected-fetch tests in `tests/unit/product-api.test.ts` for the named fixtures in `specs/001-layering-frontend/contracts/product-api.md`
+- [x] T060 Send `Authorization: Bearer` from `lib/product-api.ts` when `PRODUCT_API_URL` is set, and omit Open the email link and Use sample photos in that mode
+- [x] T061 Map the error codes in `specs/001-layering-frontend/contracts/product-api.md` to the copy in `specs/001-layering-frontend/contracts/screens.md` inside `lib/product-api.ts`
 
 **Checkpoint**: Unset `PRODUCT_API_URL` still walks the dummy session. A set URL uses the product API. Production refuses to start without the URL.
 

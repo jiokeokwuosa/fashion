@@ -66,10 +66,11 @@ export const wardrobeItemSchema = z.object({
 export type WardrobeItem = z.infer<typeof wardrobeItemSchema>;
 
 export const lookPieceSchema = z.object({
-  role: z.enum(["base", "mid", "outer"]),
+  role: z.enum(["base", "mid", "outer", "bottom", "accessory", "footwear"]),
   itemId: z.string(),
   name: z.string(),
   fabric: z.string().nullable(),
+  thumbnailUrl: z.string().nullable().optional(),
 });
 
 export const lookSchema = z.object({
@@ -83,6 +84,7 @@ export const lookSchema = z.object({
       name: z.string(),
       itemId: z.string().nullable(),
       fabric: z.string().nullable(),
+      thumbnailUrl: z.string().nullable().optional(),
     })
     .nullable(),
   stylingNote: z.string(),

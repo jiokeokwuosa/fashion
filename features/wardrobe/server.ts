@@ -70,17 +70,20 @@ export async function finishUpload() {
     return;
   }
   const items = await listWardrobe(token);
-  await confirmInventory(token, {
-    items: items.map((item) => ({
-      id: item.id,
-      type: item.type,
-      color: item.color,
-      texture: item.texture,
-      fabric: item.fabric,
-    })),
-    added: [],
-    deletedIds: [],
-  });
+  const { fixturesEnabled } = await import("@/lib/product-api");
+  if (fixturesEnabled()) {
+    await confirmInventory(token, {
+      items: items.map((item) => ({
+        id: item.id,
+        type: item.type,
+        color: item.color,
+        texture: item.texture,
+        fabric: item.fabric,
+      })),
+      added: [],
+      deletedIds: [],
+    });
+  }
   redirect("/occasion");
 }
 

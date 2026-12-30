@@ -10,6 +10,9 @@ const roleLabels = {
   base: "Base",
   mid: "Mid",
   outer: "Outer",
+  bottom: "Bottom",
+  accessory: "Extra",
+  footwear: "Shoes",
 } as const;
 
 function accentRole(name: string) {

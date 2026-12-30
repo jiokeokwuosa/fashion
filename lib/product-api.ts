@@ -35,9 +35,25 @@ import {
   personSchema,
   type WardrobeItem,
 } from "./product-api-fixtures";
+import {
+  apiOccasion,
+  mapLiveItem,
+  mapLiveLooks,
+  mapLivePerson,
+  mapLivePhoto,
+  packLookBatch,
+  parseLiveItemOptions,
+  parseLiveItems,
+  parseLivePhoto,
+  parseLivePhotos,
+  parseLiveProfile,
+  parseLiveSignIn,
+  unpackLookBatch,
+} from "./product-api-live";
 import { sessionCookieOptions } from "./session";
 
 const DUMMY_COOKIE = "layering_dummy";
+const LOOK_COOKIE = "layering_looks";
 
 async function withDummySession<T>(
   persist: boolean,
@@ -81,25 +97,37 @@ function fixturePerson(sessionToken: string | null) {
   return session.person;
 }
 
-async function authorized(
+async function liveFetch(
   path: string,
   sessionToken: string | null,
   init?: RequestInit,
 ) {
   const env = getEnv();
-  if (!env.PRODUCT_API_URL || !sessionToken) {
+  if (!env.PRODUCT_API_URL) {
     return null;
   }
-  const response = await fetch(new URL(path, env.PRODUCT_API_URL), {
+  const headers = new Headers(init?.headers);
+  headers.set("Accept", "application/json");
+  if (sessionToken) {
+    headers.set("Authorization", `Bearer ${sessionToken}`);
+  }
+  return fetch(new URL(path, env.PRODUCT_API_URL), {
     ...init,
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${sessionToken}`,
-      ...(init?.headers ?? {}),
-    },
+    headers,
     cache: "no-store",
   });
-  if (response.status === 401) {
+}
+
+async function authorized(
+  path: string,
+  sessionToken: string | null,
+  init?: RequestInit,
+) {
+  if (!sessionToken) {
+    return null;
+  }
+  const response = await liveFetch(path, sessionToken, init);
+  if (!response || response.status === 401) {
     return null;
   }
   if (!response.ok) {
@@ -108,17 +136,40 @@ async function authorized(
   return response;
 }
 
+async function livePerson(sessionToken: string | null) {
+  const response = await authorized("/profile", sessionToken);
+  if (!response) {
+    return null;
+  }
+  return mapLivePerson(parseLiveProfile(await response.json()));
+}
+
+async function writeLookBatch(batch: GenerationBatch) {
+  try {
+    const store = await cookies();
+    store.set(LOOK_COOKIE, packLookBatch(batch), sessionCookieOptions());
+  } catch {
+    // Tests and some server contexts cannot write cookies.
+  }
+}
+
+async function readLookBatch() {
+  try {
+    const store = await cookies();
+    const raw = store.get(LOOK_COOKIE)?.value;
+    return raw ? unpackLookBatch(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getPerson(
   sessionToken: string | null,
 ): Promise<Person | null> {
   if (fixturesActive()) {
     return withDummySession(false, () => fixturePerson(sessionToken));
   }
-  const response = await authorized("/me", sessionToken);
-  if (!response) {
-    return null;
-  }
-  return personSchema.parse(await response.json());
+  return livePerson(sessionToken);
 }
 
 export async function sendMagicLink(input: {
@@ -130,24 +181,12 @@ export async function sendMagicLink(input: {
       fixtureSendMagicLink(input.email, input.campaign),
     );
   }
-  const env = getEnv();
-  const response = await fetch(
-    new URL("/auth/email-code", env.PRODUCT_API_URL),
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: input.email,
-        appOrigin: env.APP_ORIGIN,
-        ...(input.campaign ? { campaign: input.campaign } : {}),
-      }),
-      cache: "no-store",
-    },
-  );
-  if (response.status === 202) {
+  const response = await liveFetch("/auth/login", null, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: input.email }),
+  });
+  if (response?.status === 200) {
     return { status: "sent" as const };
   }
   return { status: "failed" as const };
@@ -159,30 +198,19 @@ export async function confirmEmailCode(input: { email: string; code: string }) {
       fixtureConfirmCode(input.email, input.code),
     );
   }
-  const env = getEnv();
-  const response = await fetch(
-    new URL("/auth/email-code/verify", env.PRODUCT_API_URL),
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(input),
-      cache: "no-store",
-    },
-  );
-  if (!response.ok) {
+  const response = await liveFetch("/auth/verify", null, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response?.ok) {
     return { status: "invalid" as const };
   }
-  const body = (await response.json()) as {
-    sessionToken: string;
-    person: unknown;
-  };
+  const body = parseLiveSignIn(await response.json());
   return {
     status: "ok" as const,
-    token: body.sessionToken,
-    person: personSchema.parse(body.person),
+    token: body.access_token,
+    person: mapLivePerson(body),
   };
 }
 
@@ -190,25 +218,7 @@ export async function exchangeMagicLink(token: string) {
   if (fixturesActive()) {
     return withDummySession(true, () => fixtureExchange(token));
   }
-  const env = getEnv();
-  const response = await fetch(new URL("/auth/exchange", env.PRODUCT_API_URL), {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    return { status: "expired" as const };
-  }
-  const body = (await response.json()) as {
-    sessionToken: string;
-    person: unknown;
-  };
-  return {
-    status: "ok" as const,
-    token: body.sessionToken,
-    person: personSchema.parse(body.person),
-  };
+  return { status: "expired" as const };
 }
 
 export async function saveProfile(
@@ -228,18 +238,23 @@ export async function saveProfile(
       return fixtureSaveProfile(input);
     });
   }
-  const response = await authorized("/me", sessionToken, {
+  const response = await authorized("/profile", sessionToken, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({
+      dress_style: input.dressStyle,
+      avoided_fabrics: input.fabricsToAvoid,
+      other_avoided_fabric: input.otherText,
+    }),
   });
   if (!response) {
     return { ok: false as const };
   }
-  return {
-    ok: true as const,
-    person: personSchema.parse(await response.json()),
-  };
+  const person = await livePerson(sessionToken);
+  if (!person) {
+    return { ok: false as const };
+  }
+  return { ok: true as const, person };
 }
 
 export async function listPhotos(
@@ -266,7 +281,9 @@ export async function listPhotos(
   if (!response) {
     return [];
   }
-  return photoSchema.array().parse(await response.json());
+  return parseLivePhotos(await response.json()).map((photo) =>
+    mapLivePhoto(photo, "live"),
+  );
 }
 
 export async function applySamplePhotos(sessionToken: string | null) {
@@ -294,6 +311,28 @@ export async function addPhoto(
     });
   }
   return { ok: false as const, error: "unauthorized" as const };
+}
+
+export async function uploadLivePhoto(sessionToken: string | null, file: File) {
+  if (!sessionToken) {
+    return { ok: false as const, status: 401 };
+  }
+  const body = new FormData();
+  body.set("file", file);
+  const response = await liveFetch("/photos", sessionToken, {
+    method: "POST",
+    body,
+  });
+  if (!response) {
+    return { ok: false as const, status: 502 };
+  }
+  if (!response.ok) {
+    return { ok: false as const, status: response.status };
+  }
+  return {
+    ok: true as const,
+    photo: mapLivePhoto(parseLivePhoto(await response.json()), "live"),
+  };
 }
 
 export async function removePhoto(
@@ -324,13 +363,22 @@ export async function tagPhoto(sessionToken: string | null, photoId: string) {
       return fixtureTagPhoto(photoId);
     });
   }
-  const response = await authorized(`/photos/${photoId}/tags`, sessionToken, {
-    method: "POST",
-  });
+  const photos = await listPhotos(sessionToken);
+  const current = photos.find((photo) => photo.id === photoId);
+  if (current && current.tagStatus === "ready") {
+    return current;
+  }
+  const response = await authorized(
+    `/photos/${photoId}/analyze`,
+    sessionToken,
+    {
+      method: "POST",
+    },
+  );
   if (!response) {
     return null;
   }
-  return photoSchema.parse(await response.json());
+  return mapLivePhoto(parseLivePhoto(await response.json()), "live");
 }
 
 export async function savePhotoTags(
@@ -348,15 +396,25 @@ export async function savePhotoTags(
       return fixtureSavePhotoTags(photoId, items);
     });
   }
-  const response = await authorized(`/photos/${photoId}/tags`, sessionToken, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items }),
-  });
-  if (!response) {
+  if (!sessionToken) {
     return null;
   }
-  return wardrobeItemSchema.array().parse(await response.json());
+  for (const item of items) {
+    const response = await authorized(`/items/${item.id}`, sessionToken, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: item.type,
+        color: item.color,
+        texture: item.texture,
+        fabric: item.fabric,
+      }),
+    });
+    if (!response) {
+      return null;
+    }
+  }
+  return listWardrobe(sessionToken);
 }
 
 export async function addOwnedTie(
@@ -372,7 +430,15 @@ export async function addOwnedTie(
       return fixtureAddTie(color, fabric);
     });
   }
-  return [];
+  const response = await authorized("/items", sessionToken, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "tie", color, fabric }),
+  });
+  if (!response) {
+    return [];
+  }
+  return listWardrobe(sessionToken);
 }
 
 export async function startAnalysis(sessionToken: string | null) {
@@ -415,7 +481,15 @@ export async function listWardrobe(
       return readDummySession().wardrobeItems;
     });
   }
-  return [];
+  const itemsResponse = await authorized("/items", sessionToken);
+  const optionsResponse = await authorized("/items/options", sessionToken);
+  if (!itemsResponse || !optionsResponse) {
+    return [];
+  }
+  const options = parseLiveItemOptions(await optionsResponse.json());
+  return parseLiveItems(await itemsResponse.json()).map((item) =>
+    mapLiveItem(item, "live", options),
+  );
 }
 
 export async function skipTieNudge(sessionToken: string | null) {
@@ -440,15 +514,7 @@ export async function confirmInventory(
       return fixtureConfirmInventory(input);
     });
   }
-  const response = await authorized("/inventory", sessionToken, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  });
-  if (!response) {
-    return [];
-  }
-  return wardrobeItemSchema.array().parse(await response.json());
+  return listWardrobe(sessionToken);
 }
 
 export async function saveOccasion(
@@ -463,12 +529,8 @@ export async function saveOccasion(
       return fixtureSaveOccasion(occasion);
     });
   }
-  const response = await authorized("/occasion", sessionToken, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ occasion }),
-  });
-  return { ok: Boolean(response) as boolean };
+  const person = await livePerson(sessionToken);
+  return { ok: Boolean(person) };
 }
 
 export async function generateLooks(
@@ -484,7 +546,50 @@ export async function generateLooks(
       return generationBatchSchema.parse(fixtureGenerateLooks(occasion));
     });
   }
-  return null;
+  if (!sessionToken) {
+    return null;
+  }
+  const response = await liveFetch("/looks", sessionToken, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ occasion: apiOccasion(occasion) }),
+  });
+  if (!response) {
+    return null;
+  }
+  if (response.status === 422) {
+    return generationBatchSchema.parse({
+      id: "live_insufficient",
+      occasion,
+      status: "insufficient",
+      looks: [],
+      batchesUsedToday: 0,
+      consecutiveFailures: 0,
+    });
+  }
+  if (response.status === 429) {
+    return generationBatchSchema.parse({
+      id: "live_limited",
+      occasion,
+      status: "limited",
+      looks: [],
+      batchesUsedToday: 5,
+      consecutiveFailures: 0,
+    });
+  }
+  if (!response.ok) {
+    return generationBatchSchema.parse({
+      id: "live_failed",
+      occasion,
+      status: "failed",
+      looks: [],
+      batchesUsedToday: 0,
+      consecutiveFailures: 1,
+    });
+  }
+  const batch = mapLiveLooks(await response.json(), "live", occasion);
+  await writeLookBatch(batch);
+  return batch;
 }
 
 export async function currentBatch(sessionToken: string | null) {
@@ -497,7 +602,10 @@ export async function currentBatch(sessionToken: string | null) {
       return batches.at(-1) ?? null;
     });
   }
-  return null;
+  if (!(await livePerson(sessionToken))) {
+    return null;
+  }
+  return readLookBatch();
 }
 
 export async function readDummyTieNudge(sessionToken: string | null) {
@@ -535,3 +643,5 @@ export async function currentJob(sessionToken: string | null) {
 export function fixturesEnabled() {
   return fixturesActive();
 }
+
+export { photoSchema, personSchema, wardrobeItemSchema };

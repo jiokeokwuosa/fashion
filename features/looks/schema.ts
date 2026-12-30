@@ -21,7 +21,7 @@ export const occasionLabels = {
 export type Occasion = z.infer<typeof occasionSchema>;
 
 export const lookPieceSchema = z.object({
-  role: z.enum(["base", "mid", "outer"]),
+  role: z.enum(["base", "mid", "outer", "bottom", "accessory", "footwear"]),
   itemId: z.string(),
   name: z.string(),
   fabric: z.string().nullable(),

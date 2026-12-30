@@ -17,6 +17,6 @@ export default function OccasionPage() {
 
 async function OccasionBody() {
   const { requirePerson } = await import("@/lib/guard");
-  await requirePerson("occasion");
+  await requirePerson("upload");
   return <OccasionPicker choose={chooseOccasion} />;
 }

@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-The app is at `http://localhost:3000`. Leave `PRODUCT_API_URL` unset to walk the screens with the dummy session. Set it when the product API is ready.
+The app is at `http://localhost:3000`. Leave `PRODUCT_API_URL` unset to walk the screens with the dummy session. Set it to the Laya API to use live sign-in, photos, and looks.
 
 ## Checks
 

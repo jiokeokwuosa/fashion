@@ -19,7 +19,7 @@ export default function SuggestionsPage() {
 
 async function SuggestionsBody() {
   const { requirePerson } = await import("@/lib/guard");
-  const person = await requirePerson("ready");
+  const person = await requirePerson("upload");
   const token = await readSessionToken();
   const [batch, items] = await Promise.all([
     currentBatch(token),

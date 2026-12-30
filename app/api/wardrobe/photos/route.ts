@@ -3,7 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { photoFileError } from "@/features/wardrobe/schema";
 import { getEnv } from "@/lib/env";
-import { addPhoto } from "@/lib/product-api";
+import { addPhoto, uploadLivePhoto } from "@/lib/product-api";
 import { readSessionToken } from "@/lib/session";
 
 const extensions: Record<string, string> = {
@@ -30,20 +30,14 @@ export async function POST(request: Request) {
 
   const env = getEnv();
   if (env.PRODUCT_API_URL) {
-    const forwarded = new FormData();
-    forwarded.set("file", file);
-    const response = await fetch(new URL("/photos", env.PRODUCT_API_URL), {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: forwarded,
-    });
-    if (!response.ok) {
+    const saved = await uploadLivePhoto(token, file);
+    if (!saved.ok) {
       return NextResponse.json(
-        { error: "unauthorized" },
-        { status: response.status },
+        { error: saved.status === 401 ? "unauthorized" : "upload_failed" },
+        { status: saved.status },
       );
     }
-    return NextResponse.json(await response.json(), { status: 201 });
+    return NextResponse.json(saved.photo, { status: 201 });
   }
 
   const filename = `${crypto.randomUUID()}.${extensions[file.type] ?? "jpg"}`;

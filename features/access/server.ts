@@ -36,7 +36,13 @@ export async function confirmEmailCode(input: { email: string; code: string }) {
     return { status: "invalid" as const };
   }
   await writeSessionToken(result.token);
-  return { status: "ok" as const, path: "/profile" };
+  const path =
+    result.person.onboardingStep === "profile"
+      ? "/profile"
+      : result.person.onboardingStep === "upload"
+        ? "/upload"
+        : "/occasion";
+  return { status: "ok" as const, path };
 }
 
 export async function exchangeLink(token: string, nextPath: string | null) {
